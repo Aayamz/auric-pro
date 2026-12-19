@@ -59,12 +59,13 @@ export default function SignupPage() {
           </p>
         </div>
 
-        {/* Windows Requirement Notice */}
-        <div className="mb-md p-sm bg-warning-soft border border-warning/20 rounded-sm text-[11px] text-warning-deep flex items-start gap-xs">
-          <span className="w-xs h-xs shrink-0 mt-[2px] rounded-full bg-warning-deep flex items-center justify-center text-white text-[9px] font-bold">!</span>
-          <p className="font-sans leading-normal">
-            <strong>Windows PC required:</strong> The local MetaTrader 5 (MT5) bridge client currently runs natively on **Windows OS** only.
-          </p>
+        {/* Demo notice */}
+        <div className="mb-md p-sm bg-canvas-soft-2 border border-hairline rounded-sm text-[11px] text-body-text">
+          No account is needed to explore the app —{' '}
+          <a href="/app/dashboard" className="text-link font-medium hover:underline">
+            open the live demo directly
+          </a>
+          .
         </div>
 
         {errorMsg && (

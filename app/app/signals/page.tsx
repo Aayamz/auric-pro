@@ -6,6 +6,7 @@ import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recha
 import { ChevronRight, X, Radio, RefreshCw, Clock, Trash2 } from 'lucide-react'
 import { useStore } from '@/store'
 import { formatISTTime, formatISTDateTime, IST_TZ } from '@/lib/time'
+import { formatPairPrice } from '@/lib/demo-data'
 
 interface SignalItem {
   id: string
@@ -292,8 +293,8 @@ export default function SignalsPage() {
                       <td className="p-sm capitalize">{sig.strategy.replaceAll('_', ' ')}</td>
                       <td className="p-sm font-mono text-caption-mono">{sig.timeframe}</td>
                       <td className="p-sm font-mono text-caption-mono font-semibold text-ink">{sig.confidence}%</td>
-                      <td className="p-sm font-mono text-caption-mono">${sig.entry_price.toFixed(2)}</td>
-                      <td className="p-sm font-mono text-caption-mono text-error">${sig.sl_price.toFixed(2)}</td>
+                      <td className="p-sm font-mono text-caption-mono">{formatPairPrice(sig.entry_price, sig.pair)}</td>
+                      <td className="p-sm font-mono text-caption-mono text-error">{formatPairPrice(sig.sl_price, sig.pair)}</td>
                       <td className="p-sm">
                         <span className="flex items-center gap-xs">
                           {isLive && <span className="w-xxs h-xxs rounded-full bg-success animate-pulse inline-block" />}
@@ -433,11 +434,11 @@ export default function SignalsPage() {
               </div>
               <div className="flex justify-between">
                 <span>Trigger Price</span>
-                <span className="font-mono text-caption-mono font-semibold text-ink">${selectedSignal.entry_price}</span>
+                <span className="font-mono text-caption-mono font-semibold text-ink">{formatPairPrice(selectedSignal.entry_price, selectedSignal.pair)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Stop Loss</span>
-                <span className="font-mono text-caption-mono text-error font-semibold">${selectedSignal.sl_price}</span>
+                <span className="font-mono text-caption-mono text-error font-semibold">{formatPairPrice(selectedSignal.sl_price, selectedSignal.pair)}</span>
               </div>
               <div className="flex justify-between">
                 <span>Confidence Index</span>
@@ -450,7 +451,7 @@ export default function SignalsPage() {
                     {selectedSignal.tp_levels.map((tp, i) => (
                       <div key={i} className="flex justify-between">
                         <span className="font-mono text-[10px] text-mute">TP{i+1} ({tp.rr}R)</span>
-                        <span className="font-mono text-caption-mono text-success font-semibold">${tp.price?.toFixed(2)}</span>
+                        <span className="font-mono text-caption-mono text-success font-semibold">{formatPairPrice(tp.price, selectedSignal.pair)}</span>
                       </div>
                     ))}
                   </div>

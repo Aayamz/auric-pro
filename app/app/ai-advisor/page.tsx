@@ -72,14 +72,16 @@ export default function AiAdvisorPage() {
           context_data: contextData
         })
       })
-      const data = await res.json()
-      if (!res.ok) throw new Error(data.error || 'Failed to get AI reply')
+      const data = await res.json().catch(() => null)
+      if (!res.ok || !data?.reply) {
+        setMessages(prev => [...prev, { id: `err-${++msgCounter}`, role: 'assistant', content: 'The advisor is temporarily unavailable.', ts: Date.now() }])
+        return
+      }
       // eslint-disable-next-line react-hooks/purity
-      const asstMsg: Message = { id: `asst-${++msgCounter}`, role: 'assistant', content: data.reply || 'No reply generated.', ts: Date.now() }
+      const asstMsg: Message = { id: `asst-${++msgCounter}`, role: 'assistant', content: data.reply, ts: Date.now() }
       setMessages(prev => [...prev, asstMsg])
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'An error occurred. Please try again.'
-      setMessages(prev => [...prev, { id: `err-${++msgCounter}`, role: 'assistant', content: msg, ts: Date.now() }])
+    } catch {
+      setMessages(prev => [...prev, { id: `err-${++msgCounter}`, role: 'assistant', content: 'The advisor is temporarily unavailable.', ts: Date.now() }])
     } finally {
       setLoading(false)
       setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 100)

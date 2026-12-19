@@ -9,8 +9,8 @@ export const dynamic = 'force-dynamic'
 
 const FEATURES = [
   {
-    title: 'AI-Powered Signals',
-    description: 'Machine learning models analyse market structure, order blocks, and liquidity zones to generate high-confidence setups in real time.',
+    title: 'Sample Signal Feed',
+    description: 'Browse a seeded set of XAUUSD, EURUSD, and GBPUSD trade setups with entry, stop-loss, take-profit levels, and strategy labels.',
     icon: (
       <svg className="w-sm h-sm text-cyan" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 2L2 7l10 5 10-5-10-5z" /><path d="M2 17l10 5 10-5" /><path d="M2 12l10 5 10-5" />
@@ -18,8 +18,8 @@ const FEATURES = [
     )
   },
   {
-    title: 'Live MT5 Execution',
-    description: 'Connect your MetaTrader 5 terminal via an encrypted local bridge. Execute trades directly from the dashboard with sub-second latency.',
+    title: 'Interactive Chart Cockpit',
+    description: 'Explore TradingView Lightweight candlestick charts across timeframes with toggleable overlays driven by a simulated price feed.',
     icon: (
       <svg className="w-sm h-sm text-violet" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
@@ -27,8 +27,8 @@ const FEATURES = [
     )
   },
   {
-    title: 'Strategy Backtester',
-    description: 'Run simulated random-walk backtests to inspect equity curves, drawdown, and profit factor in a demo sandbox.',
+    title: 'Simulated Backtester',
+    description: 'Run deterministic random-walk simulations to preview equity curves, drawdown, win rate, and profit factor in the browser.',
     icon: (
       <svg className="w-sm h-sm text-[#f5a623]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" />
@@ -37,8 +37,8 @@ const FEATURES = [
     )
   },
   {
-    title: 'Risk Control Centre',
-    description: 'Configurable stop-loss limits, daily drawdown guards, and an emergency halt switch that closes all positions instantly.',
+    title: 'Risk Control Panel',
+    description: 'Adjust risk-per-trade, drawdown limits, and take-profit splits in a demo control panel with a simulated halt switch.',
     icon: (
       <svg className="w-sm h-sm text-error" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -47,7 +47,7 @@ const FEATURES = [
   },
   {
     title: 'Portfolio Analytics',
-    description: 'Track every trade with detailed P&L, R-multiple breakdowns, calendar heatmaps, and exportable PDF reports.',
+    description: 'Inspect 26 seeded closed trades across three months with P&L, R-multiples, an equity progression chart, and a daily calendar.',
     icon: (
       <svg className="w-sm h-sm text-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
@@ -55,11 +55,11 @@ const FEATURES = [
     )
   },
   {
-    title: 'AI Advisor',
-    description: 'Chat with Gemini-powered analysis grounded in the demo portfolio, risk profile, and simulated market context.',
+    title: 'Scalper Mode UI',
+    description: 'Test a focused single-screen layout with simulated bid/ask ticks, lot size controls, and instant demo position tracking.',
     icon: (
       <svg className="w-sm h-sm text-highlight-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
       </svg>
     )
   }
@@ -138,10 +138,10 @@ export default async function LandingPage() {
             Developer API
           </a>
           <a
-            href="#pricing"
+            href="#roadmap"
             className="text-body-text hover:text-ink hover:bg-canvas-soft-2 px-sm py-[6px] rounded-full text-body-sm transition-all font-sans select-none"
           >
-            Pricing
+            Roadmap
           </a>
         </div>
 
@@ -171,7 +171,7 @@ export default async function LandingPage() {
           </h1>
 
           <p className="font-sans text-body-lg text-body-text max-w-[560px] mx-auto mt-lg leading-relaxed select-none">
-            AURIC PRO connects MetaTrader 5 to machine learning signals, real-time risk controls, and a full analytics cockpit. Trade gold with institutional-grade infrastructure.
+            This is a working demo on sample data — explore interactive charts, simulated signals, portfolio analytics, and risk controls with no broker or account required.
           </p>
 
           <div className="flex items-center justify-center gap-md mt-xl">
@@ -180,10 +180,10 @@ export default async function LandingPage() {
         </div>
       </section>
 
-      {/* Logo Strip */}
+      {/* Tech Stack Strip */}
       <section className="border-b border-hairline bg-canvas">
-        <div className="max-w-[1200px] mx-auto px-xl py-lg flex items-center justify-center gap-xl">
-          {['MetaTrader 5', 'Supabase', 'Redis', 'Razorpay', 'Vercel'].map((name) => (
+        <div className="max-w-[1200px] mx-auto px-xl py-lg flex items-center justify-center flex-wrap gap-xl">
+          {['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Zustand'].map((name) => (
             <span key={name} className="font-mono text-[11px] text-mute uppercase tracking-wider opacity-60 hover:opacity-100 transition-opacity cursor-default">
               {name}
             </span>
@@ -356,7 +356,6 @@ export default async function LandingPage() {
               {[
                 { name: 'Risk Controls', href: '/app/risk' },
                 { name: 'Settings', href: '/app/settings' },
-                { name: 'AI Advisor', href: '/app/ai-advisor' },
                 { name: 'Portfolio Overview', href: '/app/portfolio' }
               ].map((item) => (
                 <Link key={item.name} href={item.href} className="block font-sans text-[14px] text-body-text hover:text-ink transition-colors mb-xxs">

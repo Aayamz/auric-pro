@@ -69,6 +69,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   } = useStore()
 
   const [commentary, setCommentary] = React.useState<string[]>(DEMO_COMMENTARY)
+  const [aiAvailable, setAiAvailable] = React.useState(false)
+
+  const navItems = React.useMemo(
+    () => (aiAvailable ? NAV_ITEMS : NAV_ITEMS.filter((item) => item.href !== '/app/ai-advisor')),
+    [aiAvailable]
+  )
 
   const toggleTheme = () => {
     const nextTheme = theme === 'light' ? 'dark' : 'light'
@@ -106,6 +112,13 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         }
       })
       .catch(() => {})
+
+    fetch('/api/ai/status')
+      .then((res) => res.json())
+      .then((data) => {
+        setAiAvailable(Boolean(data?.available))
+      })
+      .catch(() => setAiAvailable(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setTheme, setUser])
 
@@ -168,7 +181,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
             {/* Navigation Links */}
             <nav className="p-sm space-y-[2px]">
-              {NAV_ITEMS.map((item) => {
+              {navItems.map((item) => {
                 const Icon = item.icon
                 const isActive = pathname === item.href
                 return (

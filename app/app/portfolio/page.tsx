@@ -6,6 +6,7 @@ import { LineChart, Line, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianG
 import { Download, FileText, TrendingUp, Target, BarChart2, RefreshCw } from 'lucide-react'
 import { useStore } from '@/store'
 import { formatISTDate, IST_TZ } from '@/lib/time'
+import { formatPairPrice } from '@/lib/demo-data'
 
 interface Trade {
   id: string
@@ -396,8 +397,8 @@ export default function PortfolioPage() {
                       }`}>{t.direction}</span>
                     </td>
                     <td className="p-sm font-mono text-caption-mono">{t.lots}</td>
-                    <td className="p-sm font-mono text-caption-mono">{t.open_price?.toFixed(2)}</td>
-                    <td className="p-sm font-mono text-caption-mono">{t.close_price?.toFixed(2) || '—'}</td>
+                    <td className="p-sm font-mono text-caption-mono">{formatPairPrice(t.open_price, t.pair)}</td>
+                    <td className="p-sm font-mono text-caption-mono">{t.close_price ? formatPairPrice(t.close_price, t.pair) : '—'}</td>
                     <td className={`p-sm font-mono text-caption-mono font-semibold ${isWin ? 'text-success' : 'text-error'}`}>
                       {isWin ? '+' : ''}${t.pnl_usd?.toFixed(2)}
                     </td>

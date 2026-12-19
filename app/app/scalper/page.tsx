@@ -291,25 +291,21 @@ function ScalperContent() {
           AURIC PRO — <span className="text-[#f5a623]">SCALPER MODE ({selectedPair})</span>
         </span>
         <div className="flex items-center gap-sm">
-          <span className={`w-xxs h-xxs rounded-full inline-block ${isBridgeConnected ? 'bg-success animate-pulse' : 'bg-error animate-pulse'}`} />
-          <span className="font-mono text-caption-mono text-mute uppercase">Bridge: {bridgeStatus}</span>
+          <span className="w-xxs h-xxs rounded-full inline-block bg-[#f5a623]" />
+          <span className="font-mono text-caption-mono text-mute uppercase">Simulated Mode</span>
           <a href="/app/dashboard" className="border border-hairline px-sm py-xxs rounded-sm text-body-text hover:bg-canvas-soft-2 font-sans text-caption transition-colors">
             Exit Scalper
           </a>
         </div>
       </div>
 
-      {/* Bridge disconnected banner */}
-      {!isBridgeConnected && (
-        <div className="bg-error/10 border-b border-error/30 px-lg py-xs flex items-center gap-sm shrink-0">
-          <WifiOff className="w-xxs h-xxs text-error shrink-0" />
-          <span className="font-mono text-caption-mono text-error">
-            MT5 bridge offline — trades cannot be executed. Go to{' '}
-            <a href="/app/settings" className="underline hover:opacity-85">Settings → Broker / MT5</a>
-            {' '}to connect.
-          </span>
-        </div>
-      )}
+      {/* Honest demo notice banner */}
+      <div className="bg-canvas-soft-2 border-b border-hairline px-lg py-xs flex items-center gap-sm shrink-0">
+        <span className="w-[6px] h-[6px] rounded-full bg-[#f5a623] shrink-0" />
+        <span className="font-mono text-caption-mono text-body-text">
+          Simulated scalper workspace — prices and order buttons operate on demo data in your browser only. No live broker is connected.
+        </span>
+      </div>
 
       {/* 3-column layout */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-0 overflow-y-auto lg:overflow-hidden bg-canvas">
@@ -381,35 +377,27 @@ function ScalperContent() {
             </div>
           </div>
 
-          {/* BUY / SELL Buttons */}
+          {/* BUY / SELL Buttons (simulated demo orders) */}
           <button
             onClick={handleBuy}
             disabled={buyLoading || sellLoading}
-            className={`w-full font-sans text-button-lg font-bold py-md rounded-sm active:scale-[0.98] transition-all flex items-center justify-center gap-xs cursor-pointer ${
-              !isBridgeConnected
-                ? 'bg-link/40 text-on-primary/40 cursor-not-allowed'
-                : 'bg-link text-on-primary hover:bg-link-deep disabled:opacity-60 disabled:cursor-not-allowed'
-            }`}
-            title={!isBridgeConnected ? 'Bridge disconnected — connect MT5 first' : 'Open BUY position'}
+            className="w-full font-sans text-button-lg font-bold py-md rounded-sm active:scale-[0.98] transition-all flex items-center justify-center gap-xs cursor-pointer bg-link text-on-primary hover:bg-link-deep disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Open simulated BUY demo position"
           >
             {buyLoading
-              ? <><Loader2 className="w-xs h-xxs animate-spin" /> Sending...</>
-              : <><ArrowUp className="w-sm h-sm" /> BUY MARKET</>
+              ? <><Loader2 className="w-xs h-xxs animate-spin" /> Opening...</>
+              : <><ArrowUp className="w-sm h-sm" /> BUY (DEMO)</>
             }
           </button>
           <button
             onClick={handleSell}
             disabled={buyLoading || sellLoading}
-            className={`w-full font-sans text-button-lg font-bold py-md rounded-sm active:scale-[0.98] transition-all flex items-center justify-center gap-xs cursor-pointer ${
-              !isBridgeConnected
-                ? 'bg-error/40 text-on-primary/40 cursor-not-allowed'
-                : 'bg-error text-on-primary hover:bg-error-deep disabled:opacity-60 disabled:cursor-not-allowed'
-            }`}
-            title={!isBridgeConnected ? 'Bridge disconnected — connect MT5 first' : 'Open SELL position'}
+            className="w-full font-sans text-button-lg font-bold py-md rounded-sm active:scale-[0.98] transition-all flex items-center justify-center gap-xs cursor-pointer bg-error text-on-primary hover:bg-error-deep disabled:opacity-60 disabled:cursor-not-allowed"
+            title="Open simulated SELL demo position"
           >
             {sellLoading
-              ? <><Loader2 className="w-xs h-xxs animate-spin" /> Sending...</>
-              : <><ArrowDown className="w-sm h-sm" /> SELL MARKET</>
+              ? <><Loader2 className="w-xs h-xxs animate-spin" /> Opening...</>
+              : <><ArrowDown className="w-sm h-sm" /> SELL (DEMO)</>
             }
           </button>
 

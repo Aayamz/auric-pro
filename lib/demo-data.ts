@@ -21,6 +21,20 @@ export const DEMO_BASE_PRICES: Record<string, { bid: number; spread: number; dec
   XAUUSD: { bid: 3320.4, spread: 0.35, decimals: 2 },
   EURUSD: { bid: 1.0842, spread: 0.00012, decimals: 5 },
   GBPUSD: { bid: 1.2715, spread: 0.00018, decimals: 5 },
+  USDJPY: { bid: 154.28, spread: 0.015, decimals: 3 },
+}
+
+export function getPairDecimals(pair?: string): number {
+  const key = (pair || 'XAUUSD').toUpperCase()
+  if (DEMO_BASE_PRICES[key]) return DEMO_BASE_PRICES[key].decimals
+  if (key.includes('JPY')) return 3
+  if (key.startsWith('XAU') || key.startsWith('XAG')) return 2
+  return 5
+}
+
+export function formatPairPrice(price: number | undefined | null, pair?: string): string {
+  if (price === undefined || price === null || Number.isNaN(price)) return '—'
+  return price.toFixed(getPairDecimals(pair))
 }
 
 export function getDemoPrice(pair: string) {

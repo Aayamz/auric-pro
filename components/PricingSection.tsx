@@ -1,168 +1,116 @@
 'use client'
 
-import { LandingAuth } from './LandingAuth'
+import Link from 'next/link'
 
-interface PricingTier {
-  id: string
-  name: string
-  price: string
-  period: string
+interface RoadmapItem {
+  phase: string
+  title: string
   description: string
-  features: string[]
-  type: 'pricing-free' | 'pricing-pro' | 'pricing-elite'
-  featured: boolean
+  items: string[]
 }
 
-const TIERS: PricingTier[] = [
+const ROADMAP: RoadmapItem[] = [
   {
-    id: 'free',
-    name: 'Free',
-    price: '$0',
-    period: 'forever',
-    description: 'Basic access to AURIC market analysis and backtester.',
-    features: [
-      'Basic AI signals feed',
-      'MT5 Demo Bridge connection',
-      '1 active running strategy',
-      'Standard backtester (1-year depth)',
-      'Community support channels'
+    phase: 'Available Now',
+    title: 'Interactive Demo',
+    description: 'Everything you can explore today right in the browser with no account required.',
+    items: [
+      'Deterministic 26-trade sample portfolio and equity curve',
+      'Interactive XAUUSD, EURUSD, and GBPUSD candlestick charts',
+      'Simulated price ticks, open position P&L, and scalper console',
+      'Sample signal feed and random-walk backtester',
+      'Risk control sliders and simulated halt switch',
     ],
-    type: 'pricing-free',
-    featured: false
   },
   {
-    id: 'pro',
-    name: 'Pro',
-    price: '$49',
-    period: 'monthly',
-    description: 'The complete cockpit for active algorithmic gold traders.',
-    features: [
-      'Real-time neural network signals',
-      'MT5 Live Bridge connection (1 account)',
-      'Unlimited running strategies',
-      'Advanced backtester (5-year tick depth)',
-      'Emergency halt & drawdown guards',
-      'Priority email & Discord support'
+    phase: 'Planned',
+    title: 'Live Broker Integration',
+    description: 'What would be connected when pairing this interface with a real trading account.',
+    items: [
+      'Authenticated server-side broker execution gateway',
+      'Real-time order routing with position reconciliation',
+      'Encrypted credential vault with zero plaintext storage',
+      'Historical tick data storage for true backtesting',
     ],
-    type: 'pricing-pro',
-    featured: true
   },
   {
-    id: 'elite',
-    name: 'Elite',
-    price: '$99',
-    period: 'monthly',
-    description: 'Dedicated resources and custom integrations for institutions.',
-    features: [
-      'Dedicated low-latency VPS execution node',
-      'Multi-account MT5 bridge support',
-      'Custom strategy deployment API',
-      'Custom AI Advisor model integrations',
-      '1-on-1 setup with dev engineer',
-      'Direct WhatsApp / Telegram support'
+    phase: 'Future Exploration',
+    title: 'Multi-Account & Alerts',
+    description: 'Ideas under consideration once live broker connectivity exists.',
+    items: [
+      'Per-account risk limits and daily loss enforcement',
+      'Webhook and Telegram notifications for fills and alerts',
+      'Custom strategy evaluation pipeline',
+      'Exportable tax and audit-ready PDF statements',
     ],
-    type: 'pricing-elite',
-    featured: false
-  }
+  },
 ]
 
 interface PricingSectionProps {
-  isLoggedIn: boolean
+  isLoggedIn?: boolean
 }
 
-export function PricingSection({ isLoggedIn }: PricingSectionProps) {
+export function PricingSection(_props: PricingSectionProps) {
   return (
-    <section id="pricing" className="border-t border-hairline bg-canvas-soft py-[96px] select-none relative overflow-hidden">
-      
-      {/* Background spotlights */}
-      <div className="absolute top-1/2 left-1/4 -translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-gradient-to-r from-cyan/10 to-transparent blur-[80px] rounded-full pointer-events-none" />
-      <div className="absolute top-1/2 right-1/4 translate-x-1/2 -translate-y-1/2 w-[350px] h-[350px] bg-gradient-to-r from-violet/10 to-transparent blur-[80px] rounded-full pointer-events-none" />
-
+    <section
+      id="roadmap"
+      className="border-t border-hairline bg-canvas-soft py-[96px] select-none relative overflow-hidden"
+    >
       <div className="max-w-[1200px] mx-auto px-xl">
-        
-        {/* Section Header */}
-        <div className="text-center mb-[64px]">
+        <div className="text-center mb-[56px]">
           <span className="font-mono text-[10px] text-body-text uppercase tracking-widest block mb-xs">
-            PRICING TIERS
+            ROADMAP
           </span>
           <h2 className="font-sans text-[32px] font-semibold text-ink tracking-tight leading-[40px] tracking-[-1.28px]">
-            Transparent pricing for any size.
+            What works today, and what comes next.
           </h2>
-          <p className="font-sans text-[16px] text-body-text max-w-[480px] mx-auto mt-xs">
-            Start free and upgrade as your trading volume and strategy execution needs scale.
+          <p className="font-sans text-[16px] text-body-text max-w-[520px] mx-auto mt-xs">
+            This repository is a self-contained demo on sample data. No pricing plans, live broker connections, or VPS nodes are active here.
           </p>
         </div>
 
-        {/* Pricing Cards Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-lg items-stretch">
-          {TIERS.map((tier) => {
-            return (
-              <div
-                key={tier.id}
-                className={`relative flex flex-col justify-between rounded-lg p-xl transition-all duration-300 ${
-                  tier.featured
-                    ? 'bg-primary text-on-primary shadow-level-4 border border-primary z-10 hover:scale-[1.01]'
-                    : 'bg-canvas text-ink border border-hairline shadow-level-2 hover:border-hairline-strong/40 hover:scale-[1.01]'
-                }`}
-              >
-                {/* Featured Badge */}
-                {tier.featured && (
-                  <span className="absolute -top-[12px] left-1/2 -translate-x-1/2 font-mono text-[9px] bg-cyan text-primary px-sm py-[4px] rounded-full font-bold uppercase tracking-wider shadow-sm">
-                    MOST POPULAR
-                  </span>
-                )}
+          {ROADMAP.map((stage, idx) => (
+            <div
+              key={stage.phase}
+              className={`flex flex-col justify-between rounded-lg p-xl border transition-all ${
+                idx === 0
+                  ? 'bg-canvas text-ink border-primary shadow-level-3'
+                  : 'bg-canvas text-ink border-hairline shadow-level-2'
+              }`}
+            >
+              <div>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-mute block mb-xs">
+                  {stage.phase}
+                </span>
+                <h3 className="font-sans text-[20px] font-semibold text-ink mb-xs">
+                  {stage.title}
+                </h3>
+                <p className="font-sans text-[14px] text-body-text leading-relaxed mb-lg">
+                  {stage.description}
+                </p>
 
-                <div>
-                  {/* Tier Title */}
-                  <span className={`font-mono text-[10px] uppercase tracking-wider ${tier.featured ? 'text-on-primary/60' : 'text-body-text/80'}`}>
-                    {tier.name}
-                  </span>
-
-                  {/* Pricing Details */}
-                  <div className="flex items-baseline gap-xxs mt-sm mb-md">
-                    <span className="font-sans text-[48px] font-semibold leading-[48px] tracking-[-2.4px]">
-                      {tier.price}
-                    </span>
-                    <span className={`font-sans text-[14px] ${tier.featured ? 'text-on-primary/60' : 'text-mute'}`}>
-                      / {tier.period}
-                    </span>
-                  </div>
-
-                  {/* Tier Description */}
-                  <p className={`font-sans text-[14px] leading-relaxed mb-lg ${tier.featured ? 'text-on-primary/80' : 'text-body-text'}`}>
-                    {tier.description}
-                  </p>
-
-                  <div className={`border-t mb-lg ${tier.featured ? 'border-white/10' : 'border-hairline'}`} />
-
-                  {/* Feature Checklist */}
-                  <ul className="space-y-sm">
-                    {tier.features.map((feat, idx) => (
-                      <li key={idx} className="flex items-start gap-xs text-[13px] font-sans">
-                        <svg
-                          className={`w-sm h-sm mt-[2px] shrink-0 ${tier.featured ? 'text-cyan' : 'text-link'}`}
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                        >
-                          <polyline points="20 6 9 17 4 12" />
-                        </svg>
-                        <span className={tier.featured ? 'text-on-primary/90' : 'text-body-text'}>
-                          {feat}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                {/* Dynamically Hydrated Action Button */}
-                <LandingAuth initialLoggedIn={isLoggedIn} type={tier.type} />
+                <ul className="space-y-xs border-t border-hairline pt-md">
+                  {stage.items.map((item) => (
+                    <li key={item} className="font-sans text-[13px] text-body-text flex items-start gap-xs">
+                      <span className="mt-[6px] w-[5px] h-[5px] rounded-full bg-ink/50 shrink-0" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-            )
-          })}
-        </div>
 
+              {idx === 0 && (
+                <Link
+                  href="/app/dashboard"
+                  className="mt-xl block w-full text-center px-lg py-xs font-sans text-button-md bg-primary text-on-primary rounded-pill hover:opacity-90 transition-opacity font-medium"
+                >
+                  Open Demo Cockpit
+                </Link>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   )

@@ -1,33 +1,20 @@
 import { NextResponse } from 'next/server'
 import PDFDocument from 'pdfkit'
-import { getSupabaseServerClient, getCurrentUserId } from '@/lib/supabase-server'
+import { DEMO_TRADES, formatPairPrice } from '@/lib/demo-data'
 
 export async function GET() {
-  const userId = await getCurrentUserId()
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
   try {
-    const supabase = getSupabaseServerClient()
-    const { data: dbTrades } = await supabase
-      .from('trades')
-      .select('*')
-      .eq('user_id', userId)
-      .eq('status', 'closed')
-      .order('opened_at', { ascending: false })
-
-    // Provide default fallback mock list if database has no closed trades (for onboarding demo view)
-    let trades = dbTrades || []
-    if (trades.length === 0) {
-      trades = [
-        { mt5_ticket: 8491950, pair: 'XAUUSD', direction: 'BUY', lots: 0.08, open_price: 1938.00, close_price: 1958.00, pnl_usd: 1600.00, pnl_r: 1.6, opened_at: new Date(Date.now() - 86400000 * 3).toISOString() },
-        { mt5_ticket: 8491910, pair: 'XAUUSD', direction: 'SELL', lots: 0.10, open_price: 1968.50, close_price: 1974.00, pnl_usd: -550.00, pnl_r: -1.0, opened_at: new Date(Date.now() - 86400000 * 2).toISOString() },
-        { mt5_ticket: 8491890, pair: 'XAUUSD', direction: 'BUY', lots: 0.20, open_price: 1950.40, close_price: 1953.25, pnl_usd: 570.00, pnl_r: 0.57, opened_at: new Date(Date.now() - 86400000).toISOString() },
-        { mt5_ticket: 8491845, pair: 'XAUUSD', direction: 'SELL', lots: 0.05, open_price: 1963.20, close_price: 1966.80, pnl_usd: -180.00, pnl_r: -0.4, opened_at: new Date(Date.now() - 3600000 * 5).toISOString() },
-        { mt5_ticket: 8491820, pair: 'XAUUSD', direction: 'BUY', lots: 0.10, open_price: 1955.50, close_price: 1968.00, pnl_usd: 1250.00, pnl_r: 1.25, opened_at: new Date(Date.now() - 3600000).toISOString() }
-      ]
-    }
+    const trades = DEMO_TRADES.map((t, i) => ({
+      mt5_ticket: 500001 + i,
+      pair: t.pair,
+      direction: t.direction,
+      lots: t.lots,
+      open_price: t.open_price,
+      close_price: t.close_price ?? t.open_price,
+      pnl_usd: t.pnl_usd ?? 0,
+      pnl_r: t.pnl_r ?? 0,
+      opened_at: t.opened_at,
+    }))
 
     const totalTrades = trades.length
     const wins = trades.filter(t => (t.pnl_usd ?? 0) > 0)
@@ -121,17 +108,17 @@ export async function GET() {
       trades.slice(0, 20).forEach((t, i) => {
         const y = tableTop + 25 + (i * 20)
         let cx = 50
-        doc.text(String(t.mt5_ticket || t.id || 'N/A'), cx, y)
+        doc.text(String(t.mt5_ticket), cx, y)
         cx += colWidths.ticket
-        doc.text(String(t.pair || t.symbol || 'N/A'), cx, y)
+        doc.text(String(t.pair), cx, y)
         cx += colWidths.pair
-        doc.text(String(t.direction || t.dir || 'BUY'), cx, y)
+        doc.text(String(t.direction), cx, y)
         cx += colWidths.dir
         doc.text(String(t.lots), cx, y)
         cx += colWidths.lots
-        doc.text(Number(t.open_price).toFixed(2), cx, y)
+        doc.text(formatPairPrice(t.open_price, t.pair), cx, y)
         cx += colWidths.open
-        doc.text(Number(t.close_price).toFixed(2), cx, y)
+        doc.text(formatPairPrice(t.close_price, t.pair), cx, y)
         cx += colWidths.close
         
         const pnl = Number(t.pnl_usd ?? 0)
