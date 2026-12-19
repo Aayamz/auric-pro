@@ -7,8 +7,8 @@ import { ToastProvider, useToast } from '@/components/Toast'
 import { createChart, IChartApi, ISeriesApi, CandlestickSeries, Time } from 'lightweight-charts'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowUp, ArrowDown, X, AlertTriangle, Loader2, WifiOff } from 'lucide-react'
-import { getBaseApiUrl } from '@/lib/api-helper'
 import { IST_TZ } from '@/lib/time'
+import { getDemoPrice } from '@/lib/demo-data'
 
 function ScalperContent() {
   const chartContainerRef = useRef<HTMLDivElement>(null)
@@ -28,9 +28,10 @@ function ScalperContent() {
   const [sellLoading, setSellLoading] = useState(false)
 
   const activePrice = prices[selectedPair]
-  const bid = activePrice?.bid ?? 1950.00
-  const ask = activePrice?.ask ?? 1950.50
-  const spread = activePrice?.spread ?? 0.50
+  const fallbackPrice = getDemoPrice(selectedPair)
+  const bid = activePrice?.bid ?? fallbackPrice.bid
+  const ask = activePrice?.ask ?? fallbackPrice.ask
+  const spread = activePrice?.spread ?? fallbackPrice.spread
 
   const activePriceRef = useRef(activePrice)
   useEffect(() => {
@@ -53,23 +54,13 @@ function ScalperContent() {
   })()
 
   const { data: ohlcvData } = useQuery({
-    queryKey: ['ohlcv-m1', user?.id, selectedPair],
+    queryKey: ['ohlcv-m1', selectedPair],
     queryFn: async () => {
-      try {
-        const apiBase = getBaseApiUrl()
-        const res = await fetch(`${apiBase}/ohlcv?pair=${selectedPair}&tf=M1&bars=200&user_id=${user?.id || ''}`)
-        if (!res.ok) throw new Error('Failed to fetch from local API')
-        return await res.json()
-      } catch (err) {
-        console.warn('[Scalper] Local API unreachable. Falling back to Vercel API proxy.', err)
-        const res = await fetch(`/api/market/ohlcv?pair=${selectedPair}&tf=M1&bars=200&user_id=${user?.id || ''}`)
-        if (!res.ok) {
-          throw new Error('Failed to fetch live market data')
-        }
-        return await res.json()
-      }
+      const res = await fetch(`/api/market/ohlcv?pair=${selectedPair}&tf=M1&bars=200`)
+      if (!res.ok) throw new Error('Failed to load sample market data')
+      return await res.json()
     },
-    refetchInterval: 15000
+    staleTime: 60_000,
   })
 
   // Init Chart

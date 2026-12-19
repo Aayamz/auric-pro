@@ -39,6 +39,10 @@ __pycache__/
 *.pyc
 *.pyo
 
+# binaries
+*.exe
+bin/
+
 # one-off debug/patch scripts (do not commit)
 check_*.py
 test_*.py

@@ -28,7 +28,7 @@ const FEATURES = [
   },
   {
     title: 'Strategy Backtester',
-    description: 'Run Monte Carlo simulations on historical tick data. Analyse equity curves, drawdown, and profit factor before deploying capital.',
+    description: 'Run simulated random-walk backtests to inspect equity curves, drawdown, and profit factor in a demo sandbox.',
     icon: (
       <svg className="w-sm h-sm text-[#f5a623]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" />
@@ -56,7 +56,7 @@ const FEATURES = [
   },
   {
     title: 'AI Advisor',
-    description: 'Chat with Claude-powered intelligence that understands your portfolio, risk profile, and current market regime.',
+    description: 'Chat with Gemini-powered analysis grounded in the demo portfolio, risk profile, and simulated market context.',
     icon: (
       <svg className="w-sm h-sm text-highlight-pink" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
@@ -66,10 +66,10 @@ const FEATURES = [
 ]
 
 const STRATEGIES = [
-  { name: 'Order Block Reversal', winRate: '68.4%', type: 'SWING', sharpe: '2.4', pf: '2.14' },
-  { name: 'Liquidity Sweep', winRate: '71.0%', type: 'SCALP', sharpe: '2.8', pf: '2.45' },
-  { name: 'EMA Crossover', winRate: '62.5%', type: 'SCALP', sharpe: '1.9', pf: '1.78' },
-  { name: 'FVG Scalper', winRate: '64.0%', type: 'SCALP', sharpe: '2.1', pf: '1.92' },
+  { name: 'Order Block Reversal', winRate: '62.5%', type: 'SWING · SAMPLE', sharpe: '1.8', pf: '2.10' },
+  { name: 'Liquidity Sweep', winRate: '58.3%', type: 'SCALP · SAMPLE', sharpe: '1.5', pf: '1.90' },
+  { name: 'FVG Scalper', winRate: '55.0%', type: 'SCALP · SAMPLE', sharpe: '1.3', pf: '1.70' },
+  { name: 'EMA Crossover', winRate: '51.2%', type: 'INTRADAY · SAMPLE', sharpe: '1.2', pf: '1.80' },
 ]
 
 export default async function LandingPage() {
@@ -162,12 +162,12 @@ export default async function LandingPage() {
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
               <span className="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
             </span>
-            <span>V2.0 LIVE EXECUTION ACTIVE</span>
+            <span>PUBLIC DEMO · SIMULATED DATA</span>
           </div>
 
           <h1 className="font-sans text-[56px] md:text-[64px] font-semibold leading-[1.05] tracking-[-2.4px] text-ink max-w-[850px] mx-auto select-none">
-            Build and deploy on the{' '}
-            <span className="mesh-gradient-text animate-pulse">AI Trading Cloud.</span>
+            Explore gold strategies in a{' '}
+            <span className="mesh-gradient-text animate-pulse">clean workspace.</span>
           </h1>
 
           <p className="font-sans text-body-lg text-body-text max-w-[560px] mx-auto mt-lg leading-relaxed select-none">
@@ -296,7 +296,7 @@ export default async function LandingPage() {
               Ship with confidence.
             </h2>
             <p className="font-sans text-[16px] text-body-text mt-sm leading-relaxed">
-              Full TypeScript stack from frontend to API routes. Zustand for state, React Query for data fetching, Socket.io for real-time streaming. Every component follows the Vercel design system.
+              Built with Next.js App Router, React, TypeScript, Tailwind CSS, Zustand, and React Query. Runs as a self-contained demo with deterministic sample data and no broker credentials required.
             </p>
             <div className="flex gap-sm mt-lg">
               <LandingAuth initialLoggedIn={isLoggedIn} type="dev" />
@@ -355,7 +355,7 @@ export default async function LandingPage() {
               <span className="font-sans text-[14px] font-semibold text-ink block mb-sm">Configuration</span>
               {[
                 { name: 'Risk Controls', href: '/app/risk' },
-                { name: 'Settings & Broker', href: '/app/settings' },
+                { name: 'Settings', href: '/app/settings' },
                 { name: 'AI Advisor', href: '/app/ai-advisor' },
                 { name: 'Portfolio Overview', href: '/app/portfolio' }
               ].map((item) => (

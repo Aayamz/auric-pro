@@ -7,7 +7,6 @@ import { useLiveData } from '@/hooks/useLiveData'
 import { createChart, IChartApi, ISeriesApi, CandlestickSeries, createSeriesMarkers, Time } from 'lightweight-charts'
 import { Edit2, RefreshCw } from 'lucide-react'
 import { useToast } from '@/components/Toast'
-import { getBaseApiUrl } from '@/lib/api-helper'
 
 export default function DashboardPage() {
   const chartContainerRef = useRef<HTMLDivElement>(null)
@@ -51,30 +50,18 @@ export default function DashboardPage() {
     pricesRef.current = prices
   }, [prices])
 
-  // Fetch OHLCV data — force-dynamic, no caching
+  // Fetch deterministic sample OHLCV data anchored at the canonical price source
   const { data: ohlcvData, refetch: refetchOhlcv } = useQuery({
-    queryKey: ['ohlcv', selectedPair, selectedTimeframe, user?.id],
+    queryKey: ['ohlcv', selectedPair, selectedTimeframe],
     queryFn: async () => {
-      try {
-        const apiBase = getBaseApiUrl()
-        const res = await fetch(
-          `${apiBase}/ohlcv?pair=${selectedPair}&tf=${selectedTimeframe}&bars=200&user_id=${user?.id || ''}`,
-          { cache: 'no-store' } // Always fetch fresh from MT5
-        )
-        if (!res.ok) throw new Error('Failed to fetch from local API')
-        return await res.json()
-      } catch (err) {
-        console.warn('[Dashboard] Local API unreachable. Falling back to Vercel API proxy.', err)
-        const res = await fetch(
-          `/api/market/ohlcv?pair=${selectedPair}&tf=${selectedTimeframe}&bars=200&user_id=${user?.id || ''}`,
-          { cache: 'no-store' }
-        )
-        if (!res.ok) throw new Error('Failed to fetch live market data')
-        return await res.json()
-      }
+      const res = await fetch(
+        `/api/market/ohlcv?pair=${selectedPair}&tf=${selectedTimeframe}&bars=200`,
+        { cache: 'no-store' }
+      )
+      if (!res.ok) throw new Error('Failed to load sample market data')
+      return await res.json()
     },
-    staleTime: 0, // Always fetch fresh — never serve stale OHLCV
-    refetchInterval: 15000 // Auto-poll every 15s
+    staleTime: 60_000,
   })
 
   // Hard-refresh the chart — invalidates cached OHLCV and forces a new fetch from MT5
@@ -404,8 +391,11 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-lg flex flex-col h-full">
-      
+    <div className="space-y-md flex flex-col h-full">
+      <p className="font-sans text-caption text-mute">
+        Interactive charts, filters, and simulated execution run live in your browser; prices, signals, positions, and trade history are seeded sample data with no broker connected.
+      </p>
+
       {/* Dynamic Controls Header (fully responsive layout on mobile) */}
       <div className="flex flex-col gap-md lg:flex-row lg:justify-between lg:items-center bg-canvas border border-hairline p-md rounded-md">
         <div className="flex flex-col sm:flex-row sm:items-center gap-md">
@@ -503,22 +493,16 @@ export default function DashboardPage() {
               Chart Console — {selectedPair} ({selectedTimeframe})
             </h4>
             <div className="flex items-center gap-xs">
-              <span className={`font-mono text-caption-mono ${
-                bridgeStatus === 'connected' ? 'text-success' : 'text-mute'
-              }`}>
-                {bridgeStatus === 'connected'
-                  ? (prices[selectedPair]?.bid
-                      ? `Live: ${prices[selectedPair].bid.toFixed(2)}`
-                      : 'MT5 Live')
-                  : bridgeStatus === 'connecting'
-                  ? 'Connecting...'
-                  : 'Offline'}
+              <span className="font-mono text-caption-mono text-mute">
+                {prices[selectedPair]?.bid
+                  ? `Sim: ${prices[selectedPair].bid.toFixed(selectedPair === 'XAUUSD' ? 2 : 5)}`
+                  : 'Sample feed'}
               </span>
               <button
                 id="dashboard-refresh-chart-btn"
                 onClick={handleRefreshChart}
                 disabled={chartRefreshing}
-                title="Force refresh chart data from MT5"
+                title="Refresh sample chart candles"
                 className="flex items-center gap-xxs px-xs py-[3px] border border-hairline rounded-xs bg-canvas hover:bg-canvas-soft text-body-text font-sans text-[10px] transition-colors disabled:opacity-50"
               >
                 <RefreshCw className={`w-[10px] h-[10px] ${chartRefreshing ? 'animate-spin' : ''}`} />
@@ -536,7 +520,7 @@ export default function DashboardPage() {
           <div className="flex-1 bg-canvas border border-hairline rounded-md p-md flex flex-col shadow-level-2 overflow-hidden max-h-[300px]">
             <div className="flex justify-between items-center mb-sm border-b border-hairline pb-xs shrink-0">
               <h4 className="font-sans text-body-md font-semibold text-ink">Signals Feed</h4>
-              <span className="font-mono text-caption-mono text-success">Live</span>
+              <span className="font-mono text-caption-mono text-mute">Sample</span>
             </div>
             <div className="flex-1 overflow-y-auto space-y-xs pr-xxs">
               {signals && signals.length > 0 ? (
@@ -575,7 +559,7 @@ export default function DashboardPage() {
           <div className="flex-1 bg-canvas border border-hairline rounded-md p-md flex flex-col shadow-level-2 overflow-hidden max-h-[300px]">
             <div className="flex justify-between items-center mb-sm border-b border-hairline pb-xs shrink-0">
               <h4 className="font-sans text-body-md font-semibold text-ink">Open Positions ({positions.length})</h4>
-              <span className="font-mono text-caption-mono text-mute">MT5 Bridge</span>
+              <span className="font-mono text-caption-mono text-mute">Simulated</span>
             </div>
             <div className="flex-1 overflow-y-auto space-y-xs pr-xxs">
               {positions && positions.length > 0 ? (

@@ -36,7 +36,7 @@ export default function StrategiesPage() {
   const { activeStrategy, setActiveStrategy } = useStore()
   
   // Local page state
-  const [selectedTab, setSelectedTab] = useState<'preset' | 'upload' | 'browse' | 'ai_builder'>('preset')
+  const [selectedTab, setSelectedTab] = useState<'ai_builder'>('ai_builder')
   const [aiDescription, setAiDescription] = useState('')
   const [buildingStrategy, setBuildingStrategy] = useState(false)
   const [aiPreviewConfig, setAiPreviewConfig] = useState<{ name: string; config: StrategyConfig } | null>(null)
@@ -123,7 +123,7 @@ export default function StrategiesPage() {
 
   const handleExplainSetting = async (key: string) => {
     setExplainingKey(key)
-    setActiveExplainText('Claude is analyzing this parameter...')
+    setActiveExplainText('Analyzing parameter...')
     try {
       // Simulate/call explanation from advisor endpoint or prompt
       // For local testing, we provide a quick context description
@@ -235,7 +235,7 @@ export default function StrategiesPage() {
 
               <div className="space-y-sm">
                 <div className="flex justify-between font-mono text-[10px] text-mute pt-xs border-t border-hairline">
-                  <span>WIN RATE: <b className="text-success">{strat.win_rate}%</b></span>
+                  <span>SAMPLE WIN RATE: <b className="text-ink">{strat.win_rate}%</b></span>
                   <span>AVG R:R: <b className="text-ink">{strat.avg_rr}R</b></span>
                 </div>
 
@@ -266,106 +266,20 @@ export default function StrategiesPage() {
         })}
       </div>
 
-      {/* 3. Strategy Maker (Tabs section) */}
+      {/* 3. Strategy Builder Console */}
       <div className="bg-canvas border border-hairline rounded-md shadow-level-3 p-lg mt-md">
         <div className="flex flex-col sm:flex-row justify-between sm:items-center gap-sm border-b border-hairline pb-xs mb-md">
-          <h3 className="font-sans text-body-md font-semibold text-ink">Strategy Maker Console</h3>
-          
-          {/* Tab buttons */}
-          <div className="flex gap-xxs overflow-x-auto no-scrollbar max-w-full pb-xxs sm:pb-0">
-            {['preset', 'upload', 'browse', 'ai_builder'].map((tab) => (
-              <button
-                key={tab}
-                onClick={() => setSelectedTab(tab as 'preset' | 'upload' | 'browse' | 'ai_builder')}
-                className={`px-sm py-xxs font-sans text-xxs font-medium rounded-sm border transition-colors capitalize whitespace-nowrap ${
-                  selectedTab === tab 
-                    ? 'bg-primary border-primary text-on-primary' 
-                    : 'bg-canvas border-hairline text-body-text hover:bg-canvas-soft'
-                }`}
-              >
-                {tab.replace('_', ' ')}
-              </button>
-            ))}
-          </div>
+          <h3 className="font-sans text-body-md font-semibold text-ink">AI Strategy Builder</h3>
+          <span className="font-mono text-[10px] uppercase text-mute">Powered by Gemini</span>
         </div>
 
-        {/* Preset tab */}
-        {selectedTab === 'preset' && (
-          <div className="space-y-sm">
-            <h4 className="font-sans text-body-sm font-semibold text-ink">Load Preset HuggingFace Neural Models</h4>
-            <p className="font-sans text-caption text-body-text">
-              Directly load pre-compiled XGBoost and LSTM network parameters optimized for Gold scalping intervals:
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-sm mt-sm">
-              {[
-                { name: 'XGBoost Gold Scalper v1', source: 'JonusNattapong/xauusd-scalping-xgboost' },
-                { name: 'LSTM Deep Trend Ribbon', source: 'JonusNattapong/xauusd-lstm-deep-trend' },
-                { name: 'Ensemble Weight Network', source: 'JonusNattapong/xauusd-scalper-ensemble' }
-              ].map((m) => (
-                <div key={m.name} className="p-sm border border-hairline rounded-sm bg-canvas-soft flex flex-col justify-between">
-                  <div>
-                    <span className="font-sans text-body-sm font-semibold text-ink">{m.name}</span>
-                    <span className="font-mono text-[9px] text-mute block truncate mt-xxs">{m.source}</span>
-                  </div>
-                  <button
-                    onClick={async () => {
-                      await fetch('/api/strategies/hf/load', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ model: m.source })
-                      })
-                      alert(`Model ${m.name} successfully deployed to your strategy pool.`)
-                    }}
-                    className="mt-md w-full bg-primary text-on-primary font-sans text-caption font-semibold py-xs rounded-sm hover:opacity-90"
-                  >
-                    Deploy Network
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Upload tab */}
-        {selectedTab === 'upload' && (
-          <div className="border border-dashed border-hairline-strong/60 p-xl rounded-md flex flex-col items-center justify-center text-center bg-canvas-soft">
-            <Upload className="w-lg h-lg text-mute mb-sm" />
-            <h4 className="font-sans text-body-sm font-semibold text-ink">Upload Custom Model Weights</h4>
-            <p className="font-sans text-caption text-body-text max-w-[280px] mt-xxs">
-              Deploy custom neural network models. We accept PyTorch (.pt) weights and XGBoost (.joblib) dumps.
-            </p>
-            <button className="mt-md bg-primary text-on-primary font-sans text-caption font-semibold px-md py-xs rounded-pill">
-              Browse Files
-            </button>
-          </div>
-        )}
-
-        {/* Browse tab */}
-        {selectedTab === 'browse' && (
-          <div className="space-y-sm">
-            <div className="flex gap-sm">
-              <input
-                type="text"
-                placeholder="Search HuggingFace hubs..."
-                className="flex-1 form-input focus:outline-none"
-              />
-              <button className="bg-primary text-on-primary font-sans text-button-md font-medium px-md rounded-sm">
-                Search
-              </button>
-            </div>
-            <div className="text-center py-lg font-sans text-caption text-mute">
-              Enter query to search weights. E.g. &quot;gold scalper lstm&quot;
-            </div>
-          </div>
-        )}
-
-        {/* AI Builder tab */}
+        {/* AI Builder */}
         {selectedTab === 'ai_builder' && (
           <div className="space-y-md">
             <div>
               <h4 className="font-sans text-body-sm font-semibold text-ink">Describe Strategy in Natural Language</h4>
               <p className="font-sans text-caption text-body-text mb-sm">
-                Write what indicator crossings, sessions, and risk multiples you want. Claude will generate the JSON config structure.
+                Write what indicator crossings, sessions, and risk multiples you want. Gemini will generate the JSON config structure.
               </p>
               <textarea
                 value={aiDescription}

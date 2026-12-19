@@ -1,7 +1,6 @@
-import { useEffect, useCallback, useRef } from 'react'
+import { useEffect, useCallback } from 'react'
 import { useStore } from '@/store'
-import { supabase } from '@/lib/supabase'
-import { useQueryClient } from '@tanstack/react-query'
+import { DEMO_BASE_PRICES, getDemoPrice } from '@/lib/demo-data'
 
 export interface TradeResult {
   type: 'trade_opened' | 'trade_error' | 'trade_closed'
@@ -13,240 +12,129 @@ export interface TradeResult {
   message?: string
 }
 
-// Shared trade result listeners across hook instances
-type TradeResultListener = (result: TradeResult) => void
-const tradeResultListeners: Set<TradeResultListener> = new Set()
-
-function notifyTradeResult(result: TradeResult) {
-  tradeResultListeners.forEach(fn => fn(result))
-}
-
+/**
+ * Self-contained simulated live feed for the public demo.
+ * Drives gentle random-walk ticks from DEMO_BASE_PRICES via setInterval
+ * into the Zustand store — no WebSocket, no Redis, no MT5 bridge.
+ */
 export function useLiveData() {
-  const { setPrice, setPositions, addSignal, setBridgeStatus, setBalance, setEquity } = useStore()
-  const wsRef = useRef<WebSocket | null>(null)
-  const queryClient = useQueryClient()
-  // Track previous bridge status to detect transitions
-  const prevBridgeStatusRef = useRef<string>('disconnected')
+  const { setPrice, setPositions, setBalance, setEquity } = useStore()
 
   useEffect(() => {
-    let active = true
-    let reconnectTimeoutId: ReturnType<typeof setTimeout>
-
-    /**
-     * Called whenever the bridge transitions to 'connected'.
-     * Forces a full refetch of all stale data so real MT5 data
-     * immediately replaces any cached/mock data in the UI.
-     */
-    const onBridgeLive = () => {
-      console.log('[WebSocket] Bridge is now LIVE — forcing full data refresh from MT5...')
-      // Invalidate all cached data so React Query re-fetches with live MT5 data
-      queryClient.invalidateQueries({ queryKey: ['ohlcv'] })
-      queryClient.invalidateQueries({ queryKey: ['portfolio-stats'] })
-      queryClient.invalidateQueries({ queryKey: ['equity-curve'] })
-      queryClient.invalidateQueries({ queryKey: ['trades'] })
-      queryClient.invalidateQueries({ queryKey: ['signals'] })
-    }
-
-    const initSocket = async () => {
-      try {
-        const { data } = await supabase.auth.getSession()
-        const token = data.session?.access_token || 'ey.auric_test_jwt_token_fallback'
-
-        if (!active) return
-
-        const wsUrl = process.env.NEXT_PUBLIC_WS_URL || 'ws://localhost:8000/ws/client'
-        const socketUrl = `${wsUrl}${wsUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(token)}`
-
-        console.log(`[WebSocket] Connecting to: ${wsUrl}`)
-        const ws = new WebSocket(socketUrl)
-        wsRef.current = ws
-
-        ws.onopen = () => {
-          if (active) {
-            console.log('[WebSocket] Connection established.')
-            setBridgeStatus('connecting')
-          }
-        }
-
-        ws.onmessage = (event) => {
-          if (!active) return
-          try {
-            const message = JSON.parse(event.data)
-            if (!message || !message.type) return
-
-            switch (message.type) {
-              case 'price':
-                if (message.pair) {
-                  setPrice(message.pair, {
-                    pair: message.pair,
-                    bid: Number(message.bid),
-                    ask: Number(message.ask),
-                    spread: Number((message.ask - message.bid).toFixed(5)),
-                    time: Number(message.time) || Date.now()
-                  })
-                }
-                break
-              case 'positions': {
-                if (message.data) {
-                  setPositions(message.data)
-                }
-                // Sync real account balance & equity from live MT5 positions update
-                if (typeof message.balance === 'number') setBalance(message.balance)
-                if (typeof message.equity === 'number') setEquity(message.equity)
-                break
-              }
-              case 'signal':
-                addSignal(message)
-                break
-              case 'trade_opened':
-                queryClient.invalidateQueries({ queryKey: ['portfolio-stats'] })
-                queryClient.invalidateQueries({ queryKey: ['equity-curve'] })
-                queryClient.invalidateQueries({ queryKey: ['trades'] })
-                notifyTradeResult({ type: 'trade_opened', ...message })
-                break
-              case 'trade_error':
-                notifyTradeResult({ type: 'trade_error', ...message })
-                break
-              case 'trade_closed':
-                queryClient.invalidateQueries({ queryKey: ['portfolio-stats'] })
-                queryClient.invalidateQueries({ queryKey: ['equity-curve'] })
-                queryClient.invalidateQueries({ queryKey: ['trades'] })
-                notifyTradeResult({ type: 'trade_closed', ...message })
-                break
-              case 'trades_updated':
-                queryClient.invalidateQueries({ queryKey: ['portfolio-stats'] })
-                queryClient.invalidateQueries({ queryKey: ['equity-curve'] })
-                queryClient.invalidateQueries({ queryKey: ['trades'] })
-                break
-              case 'bridge_connected':
-                if (prevBridgeStatusRef.current !== 'connected') onBridgeLive()
-                prevBridgeStatusRef.current = 'connected'
-                setBridgeStatus('connected')
-                break
-              case 'bridge_disconnected':
-                prevBridgeStatusRef.current = 'disconnected'
-                setBridgeStatus('disconnected')
-                break
-              case 'bridge_status': {
-                const newStatus = message.connected ? 'connected' : 'disconnected'
-                if (message.connected && prevBridgeStatusRef.current !== 'connected') {
-                  onBridgeLive()
-                }
-                prevBridgeStatusRef.current = newStatus
-                setBridgeStatus(newStatus)
-                break
-              }
-              default:
-                break
-            }
-          } catch (err: any) {
-            console.error('[WebSocket] Error parsing message:', err.message)
-          }
-        }
-
-        ws.onclose = (event) => {
-          if (active) {
-            console.log(`[WebSocket] Connection closed (code: ${event.code}). Reconnecting in 3s...`)
-            prevBridgeStatusRef.current = 'disconnected'
-            setBridgeStatus('disconnected')
-            reconnectTimeoutId = setTimeout(initSocket, 3000)
-          }
-        }
-
-        ws.onerror = (err) => {
-          console.error('[WebSocket] Connection error:', err)
-          if (active) {
-            setBridgeStatus('disconnected')
-          }
-        }
-      } catch (err) {
-        console.error('[WebSocket] Failed to initialize socket:', err)
-        if (active) {
-          reconnectTimeoutId = setTimeout(initSocket, 3000)
-        }
-      }
-    }
-
-    initSocket()
-
-    // Listen to token refresh to prevent token expiration issues
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (event, session) => {
-      if (event === 'TOKEN_REFRESHED' && session && wsRef.current) {
-        console.log('[WebSocket] Token refreshed, reconnecting...')
-        if (wsRef.current.readyState === WebSocket.OPEN || wsRef.current.readyState === WebSocket.CONNECTING) {
-          wsRef.current.close()
-        }
-      }
+    // Seed canonical prices immediately so header, chart, and scalper agree on frame 0
+    Object.keys(DEMO_BASE_PRICES).forEach((pair) => {
+      setPrice(pair, getDemoPrice(pair))
     })
 
-    return () => {
-      active = false
-      subscription.unsubscribe()
-      clearTimeout(reconnectTimeoutId)
-      if (wsRef.current) {
-        wsRef.current.close()
-        wsRef.current = null
-      }
-    }
-  }, [setPrice, setPositions, addSignal, setBridgeStatus, setBalance, setEquity, queryClient])
+    const intervalId = setInterval(() => {
+      const state = useStore.getState()
+      const nextPrices: Record<string, { bid: number; ask: number }> = {}
 
-  const openTrade = useCallback((params: Record<string, unknown>, onResult?: TradeResultListener): Promise<TradeResult> => {
-    return new Promise((resolve, reject) => {
-      if (!wsRef.current || wsRef.current.readyState !== WebSocket.OPEN) {
-        reject(new Error('Bridge not connected. Please connect your MT5 account in Settings.'))
-        return
-      }
+      Object.entries(DEMO_BASE_PRICES).forEach(([pair, meta]) => {
+        const current = state.prices[pair]?.bid ?? meta.bid
+        const step = meta.bid > 100 ? 0.35 : 0.00012
+        const rawNext = current + (Math.random() - 0.5) * step
+        // Keep simulated price gently tethered near the canonical base price
+        const maxDrift = meta.bid > 100 ? 6.0 : 0.004
+        const clamped = Math.max(meta.bid - maxDrift, Math.min(meta.bid + maxDrift, rawNext))
+        const bid = Number(clamped.toFixed(meta.decimals))
+        const ask = Number((bid + meta.spread).toFixed(meta.decimals))
+        nextPrices[pair] = { bid, ask }
 
-      let settled = false
-      let timeoutId: ReturnType<typeof setTimeout>
+        setPrice(pair, {
+          pair,
+          bid,
+          ask,
+          spread: meta.spread,
+          time: Date.now(),
+        })
+      })
 
-      const listener: TradeResultListener = (result) => {
-        if (settled) return
-        // Match result to this trade by pair+direction or any error
-        if (result.type === 'trade_opened' || result.type === 'trade_error') {
-          settled = true
-          clearTimeout(timeoutId)
-          tradeResultListeners.delete(listener)
-          onResult?.(result)
-          if (result.type === 'trade_opened') {
-            resolve(result)
-          } else {
-            reject(new Error(result.message || 'Trade execution failed'))
+      // Update floating P&L on open demo positions so the dashboard feels alive
+      if (state.positions.length > 0) {
+        let floatingPnl = 0
+        const updatedPositions = state.positions.map((pos) => {
+          const tick = nextPrices[pos.symbol]
+          if (!tick) {
+            floatingPnl += pos.profit
+            return pos
           }
-        }
+          const currentPrice = tick.bid
+          const diff =
+            pos.type === 'BUY' ? currentPrice - pos.open_price : pos.open_price - currentPrice
+          const multiplier = pos.symbol === 'XAUUSD' ? pos.volume * 100 : pos.volume * 100000
+          const profit = Number((diff * multiplier).toFixed(2))
+          const pips = Number((pos.symbol === 'XAUUSD' ? diff * 10 : diff * 10000).toFixed(1))
+          floatingPnl += profit
+          return { ...pos, current_price: currentPrice, profit, pips }
+        })
+        setPositions(updatedPositions)
+        setEquity(Number((state.balance + floatingPnl).toFixed(2)))
       }
+    }, 2500)
 
-      tradeResultListeners.add(listener)
-      wsRef.current.send(JSON.stringify({ type: 'open_trade', ...params }))
+    return () => clearInterval(intervalId)
+  }, [setPrice, setPositions, setBalance, setEquity])
 
-      // Auto-reject after 8 seconds if no response from bridge
-      timeoutId = setTimeout(() => {
-        if (!settled) {
-          settled = true
-          tradeResultListeners.delete(listener)
-          // Resolve as success with a warning — bridge may have executed without confirming
-          resolve({ type: 'trade_opened', message: 'Trade sent (no confirmation received from bridge)' })
-        }
-      }, 8000)
-    })
-  }, [])
+  const openTrade = useCallback(
+    async (params: Record<string, unknown>): Promise<TradeResult> => {
+      const state = useStore.getState()
+      const pair = String(params.pair || state.selectedPair || 'XAUUSD')
+      const direction = String(params.direction || 'BUY')
+      const lots = Number(params.lots) || 0.05
+      const openPrice = state.prices[pair]?.bid ?? getDemoPrice(pair).bid
+      const ticket = Math.floor(500200 + Math.random() * 799)
+
+      state.setPositions([
+        {
+          ticket,
+          symbol: pair,
+          type: direction,
+          volume: lots,
+          open_price: openPrice,
+          current_price: openPrice,
+          profit: 0,
+          pips: 0,
+        },
+        ...state.positions,
+      ])
+
+      return {
+        type: 'trade_opened',
+        ticket,
+        pair,
+        direction,
+        lots,
+        open_price: openPrice,
+        message: `Simulated ${direction} ${lots} ${pair} @ ${openPrice} (demo only)`,
+      }
+    },
+    []
+  )
 
   const closeTrade = useCallback((ticket: number) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'close_trade', ticket }))
+    const state = useStore.getState()
+    const target = state.positions.find((p) => p.ticket === ticket)
+    state.setPositions(state.positions.filter((p) => p.ticket !== ticket))
+    if (target) {
+      const nextBalance = Number((state.balance + target.profit).toFixed(2))
+      state.setBalance(nextBalance)
+      state.setEquity(nextBalance)
     }
   }, [])
 
-  const modifyTrade = useCallback((params: { ticket: number; sl?: number; tp1?: number; tp2?: number; tp3?: number }) => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'modify_trade', ...params }))
-    }
-  }, [])
+  const modifyTrade = useCallback(
+    (_params: { ticket: number; sl?: number; tp1?: number; tp2?: number; tp3?: number }) => {
+      // Demo-only no-op on simulated positions
+    },
+    []
+  )
 
   const haltTrading = useCallback(() => {
-    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-      wsRef.current.send(JSON.stringify({ type: 'halt_trading' }))
-    }
+    const state = useStore.getState()
+    state.setPositions([])
+    state.setBotRunning(false)
+    state.setEquity(state.balance)
   }, [])
 
   return { openTrade, closeTrade, modifyTrade, haltTrading }

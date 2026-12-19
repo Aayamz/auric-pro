@@ -75,40 +75,8 @@ export default function SignalsPage() {
     refetchInterval: 15000, // Auto-refresh DB signals every 15s
   })
 
-  // Auto-generate signals via backend every 30 seconds regardless of bot state
-  useEffect(() => {
-    const generateSignal = async () => {
-      try {
-        const strategies = ['order_block_reversal', 'fvg_scalper', 'liquidity_sweep', 'ema_crossover', 'tick_scalper']
-        const pairs = ['XAUUSD', 'EURUSD']
-        const strategy = strategies[Math.floor(Math.random() * strategies.length)]
-        const pair = pairs[Math.floor(Math.random() * pairs.length)]
-
-        await fetch('/api/signals', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ pair, tf: 'M15', strategy_name: strategy })
-        })
-        console.log('[Signals] Auto-generated new signal via API proxy')
-        // Refresh DB signals after generation
-        setTimeout(() => refetch(), 2000)
-      } catch (err) {
-        console.warn('[Signals] Auto-generation failed (backend may be restarting):', err)
-      }
-    }
-
-    // Purge old signals and generate one immediately on load
-    handlePurgeOldSignals()
-    generateSignal()
-
-    // Then every 30 seconds
-    autoGenRef.current = setInterval(generateSignal, 30000)
-
-    return () => {
-      if (autoGenRef.current) clearInterval(autoGenRef.current)
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  // Show seeded sample signals — no 30-second POST auto-generation loop
+  const isFetchingSignals = isFetching
 
   // Purge old signals (older than 24h) from DB
   async function handlePurgeOldSignals() {
@@ -187,7 +155,7 @@ export default function SignalsPage() {
             Signal Intelligence
           </h2>
           <p className="font-sans text-body-sm text-body-text mt-xxs">
-            Review live strategy triggers, analytical confidence indices, and AI justifications.
+            Sample strategy triggers, confidence scores, and AI explanations for demo exploration.
           </p>
         </div>
         <div className="flex items-center gap-sm flex-wrap">
@@ -355,7 +323,7 @@ export default function SignalsPage() {
                         {isFetching ? 'Loading signals…' : 'No signals matched your criteria.'}
                       </span>
                       <span className="font-mono text-caption-mono text-[10px]">
-                        New signals are auto-generated every 30 seconds and will appear here in real-time.
+                        Showing sample demo signals — clear filters to view all seeded entries.
                       </span>
                     </div>
                   </td>
@@ -394,7 +362,7 @@ export default function SignalsPage() {
       {/* Analytics Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-lg mt-md">
         <div className="bg-canvas border border-hairline rounded-md p-md shadow-level-2">
-          <h4 className="font-sans text-body-md font-semibold text-ink mb-sm">Strategy Win Rate % Performance</h4>
+          <h4 className="font-sans text-body-md font-semibold text-ink mb-sm">Sample Strategy Win Rate % (Illustrative)</h4>
           <div className="h-[200px] w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={strategyPerformanceData}>

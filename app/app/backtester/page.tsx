@@ -55,6 +55,13 @@ export default function BacktesterPage() {
     const data = await res.json()
     setJobId(data.job_id)
 
+    if (data.status === 'complete' && data.result) {
+      setProgress(100)
+      setStatus('complete')
+      setResult(data.result)
+      return
+    }
+
     pollRef.current = setInterval(async () => {
       const poll = await fetch(`/api/backtest/${data.job_id}`)
       const pollData = await poll.json()
@@ -93,7 +100,7 @@ export default function BacktesterPage() {
     <div className="space-y-lg">
       <div>
         <h2 className="font-sans text-display-lg font-semibold text-ink tracking-tight">Strategy Backtester</h2>
-        <p className="font-sans text-body-sm text-body-text mt-xxs">Simulate strategy performance on historical XAUUSD tick data.</p>
+        <p className="font-sans text-body-sm text-body-text mt-xxs">Run a simulated random-walk equity curve to preview strategy metrics (demo only, not historical tick data).</p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-lg">
@@ -209,7 +216,7 @@ export default function BacktesterPage() {
                   </button>
                 </div>
                 <div className="bg-canvas-soft border border-hairline rounded-sm p-sm font-sans text-body-sm text-body-text leading-relaxed min-h-[60px]">
-                  {aiAnalysis || result.ai_analysis || <span className="text-mute italic">Click &quot;Analyze with AI&quot; to generate Claude&apos;s assessment.</span>}
+                  {aiAnalysis || result.ai_analysis || <span className="text-mute italic">Click &quot;Analyze with AI&quot; to generate Gemini&apos;s assessment.</span>}
                   {streamingAi && <span className="inline-block w-xxs h-[14px] bg-primary/50 ml-xxs animate-pulse" />}
                 </div>
               </div>

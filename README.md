@@ -169,7 +169,7 @@ pm2 save
 
 1. **Dashboard Setup**:
    - Go to Razorpay Dashboard -> Subscriptions -> Plans.
-   - Create two plans: Pro ($49/mo) and Elite ($149/mo).
+   - Create two plans: Pro ($49/mo) and Elite ($99/mo).
    - Copy the Plan IDs and configure them in `.env.local`.
 
 2. **Webhook Setup**:

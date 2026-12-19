@@ -207,9 +207,9 @@ export default function PortfolioPage() {
     })
   }, [equityCurve, dbTrades])
 
-  // Build real daily P&L calendar from actual trades (not mock data)
+  // Build daily P&L calendar from demo trades (explicit numeric day avoids locale split bug)
   const calendarData = useMemo(() => {
-    const days: { date: string; pnl: number }[] = []
+    const days: { date: string; day: string; pnl: number }[] = []
     const now = new Date()
     for (let i = 29; i >= 0; i--) {
       const d = new Date(now)
@@ -219,6 +219,7 @@ export default function PortfolioPage() {
       const pnl = dayTrades.reduce((sum, t) => sum + (t.pnl_usd ?? 0), 0)
       days.push({
         date: d.toLocaleDateString('en-IN', { timeZone: IST_TZ, month: 'short', day: 'numeric' }),
+        day: d.toLocaleDateString('en-IN', { timeZone: IST_TZ, day: 'numeric' }),
         pnl
       })
     }
@@ -246,44 +247,22 @@ export default function PortfolioPage() {
           <p className="font-sans text-body-sm text-body-text mt-xxs">Track performance, equity progression, and historical trade outcomes.</p>
         </div>
 
-        {/* Sync Controls Row */}
+        {/* Sample Portfolio Controls Row */}
         <div className="flex items-center gap-xs flex-wrap">
-          {/* Bridge / connection status badge */}
-          <span className={`flex items-center gap-xs px-sm py-xxs rounded-pill border font-mono text-[10px] font-semibold uppercase ${
-            bridgeStatus === 'connected'
-              ? 'border-success/40 text-success bg-success/5'
-              : 'border-error/40 text-error bg-error/5'
-          }`}>
-            <span className={`w-xs h-xs rounded-full inline-block ${bridgeStatus === 'connected' ? 'bg-success animate-pulse' : 'bg-error'}`} />
-            MT5: {bridgeStatus === 'connected' ? 'LIVE' : bridgeStatus === 'connecting' ? 'CONNECTING' : 'OFFLINE'}
+          <span className="flex items-center gap-xs px-sm py-xxs rounded-pill border border-hairline bg-canvas text-mute font-mono text-[10px] font-semibold uppercase">
+            <span className="w-xs h-xs rounded-full inline-block bg-[#f5a623]" />
+            Sample Dataset
           </span>
 
-          {/* Refresh button — re-fetches from Supabase (fast) */}
           <button
             id="portfolio-refresh-btn"
             onClick={handleRefresh}
             disabled={syncing}
-            title="Refresh data from database"
+            title="Refresh sample portfolio data"
             className="flex items-center gap-xxs px-sm py-xxs border border-hairline rounded-sm bg-canvas hover:bg-canvas-soft text-body-text font-sans text-caption transition-colors disabled:opacity-50"
           >
             <RefreshCw className="w-xxs h-xxs" />
             Refresh
-          </button>
-
-          {/* Force Sync button — triggers full MT5 re-import */}
-          <button
-            id="portfolio-force-sync-btn"
-            onClick={handleForceSync}
-            disabled={syncing || bridgeStatus !== 'connected'}
-            title={bridgeStatus !== 'connected' ? 'Connect MT5 bridge to sync' : 'Force full MT5 history re-import'}
-            className={`flex items-center gap-xxs px-sm py-xxs border rounded-sm font-sans text-caption font-semibold transition-colors disabled:opacity-40 ${
-              bridgeStatus === 'connected'
-                ? 'border-primary bg-primary text-on-primary hover:opacity-90'
-                : 'border-hairline bg-canvas text-mute'
-            }`}
-          >
-            <RefreshCw className={`w-xxs h-xxs ${syncing ? 'animate-spin' : ''}`} />
-            {syncing ? 'Syncing MT5...' : 'Force Sync MT5'}
           </button>
         </div>
       </div>
@@ -339,7 +318,7 @@ export default function PortfolioPage() {
               className={`h-[28px] rounded-xs border border-hairline/50 flex items-center justify-center cursor-default transition-transform hover:scale-110 ${
                 d.pnl > 100 ? 'bg-success/30' : d.pnl > 0 ? 'bg-success/15' : d.pnl < -100 ? 'bg-error/30' : d.pnl < 0 ? 'bg-error/15' : 'bg-canvas-soft'
               }`}>
-              <span className="font-mono text-[8px] text-body-text">{d.date.split(' ')[1]}</span>
+              <span className="font-mono text-[9px] text-body-text">{d.day}</span>
             </div>
           ))}
         </div>

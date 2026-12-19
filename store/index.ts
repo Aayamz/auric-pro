@@ -1,4 +1,14 @@
 import { create } from 'zustand'
+import {
+  DEMO_INITIAL_BALANCE,
+  DEMO_OPEN_POSITIONS,
+  DEMO_RISK_PROFILE,
+  DEMO_SIGNALS,
+  DEMO_TRADES,
+  DEMO_USER,
+  getDemoPortfolioStats,
+  getDemoPrice,
+} from '@/lib/demo-data'
 
 export interface PriceData {
   pair: string
@@ -151,31 +161,29 @@ interface AuricStore {
   setTheme: (theme: 'light' | 'dark') => void
 }
 
+const demoStats = getDemoPortfolioStats()
+const demoFloating = DEMO_OPEN_POSITIONS.reduce((sum, p) => sum + p.profit, 0)
+
 export const useStore = create<AuricStore>((set) => ({
-  // Live states
-  prices: {},
-  positions: [],
-  signals: [],
+  // Demo simulated states (seeded deterministically from lib/demo-data.ts)
+  prices: {
+    XAUUSD: getDemoPrice('XAUUSD'),
+    EURUSD: getDemoPrice('EURUSD'),
+    GBPUSD: getDemoPrice('GBPUSD'),
+  },
+  positions: DEMO_OPEN_POSITIONS,
+  signals: DEMO_SIGNALS,
   bridgeStatus: 'disconnected',
   botRunning: false,
-  activeStrategy: 'ema_crossover',
-  balance: 0,
-  equity: 0,
+  activeStrategy: 'order_block_reversal',
+  balance: Number((DEMO_INITIAL_BALANCE + demoStats.total_pnl).toFixed(2)),
+  equity: Number((DEMO_INITIAL_BALANCE + demoStats.total_pnl + demoFloating).toFixed(2)),
 
-  // Fetchable data
-  user: null,
-  subscription: { plan: 'free', status: 'active', current_period_end: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString() },
-  riskProfile: {
-    risk_pct: 1.0,
-    daily_loss_limit_pct: 4.0,
-    max_drawdown_pct: 15.0,
-    max_concurrent_positions: 1,
-    max_lot_size: 0.1,
-    trailing_start_rr: 1.0,
-    break_even_after_rr: 0.8,
-    tp_levels: [{ rr: 1, close_pct: 30 }, { rr: 2, close_pct: 30 }, { rr: 3, close_pct: 40 }]
-  },
-  trades: [],
+  // Fetchable / seeded demo data
+  user: { id: DEMO_USER.id, email: DEMO_USER.email },
+  subscription: { plan: 'pro', status: 'active', current_period_end: new Date(Date.now() + 30 * 24 * 3600 * 1000).toISOString() },
+  riskProfile: DEMO_RISK_PROFILE,
+  trades: DEMO_TRADES,
   backtestResult: null,
 
   // UI defaults

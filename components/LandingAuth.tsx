@@ -55,16 +55,10 @@ export function LandingAuth({ initialLoggedIn, type }: LandingAuthProps) {
     return (
       <>
         <Link
-          href="/auth/login"
-          className="px-sm py-xs font-sans text-body-sm-strong text-body-text hover:text-ink rounded-sm transition-colors"
-        >
-          Log In
-        </Link>
-        <Link
-          href="/auth/signup"
+          href="/app/dashboard"
           className="px-sm py-xs font-sans text-body-sm-strong bg-primary text-on-primary rounded-sm hover:opacity-90 transition-opacity"
         >
-          Sign Up
+          Open Demo →
         </Link>
       </>
     )
@@ -84,16 +78,16 @@ export function LandingAuth({ initialLoggedIn, type }: LandingAuthProps) {
     return (
       <>
         <Link
-          href="/auth/signup"
+          href="/app/dashboard"
           className="px-lg py-xs font-sans text-button-lg bg-primary text-on-primary rounded-pill hover:opacity-90 hover:scale-[1.02] active:scale-[0.98] transition-all shadow-level-3"
         >
-          Start Deploying
+          Open Demo Cockpit
         </Link>
         <Link
-          href="/auth/login"
+          href="/app/portfolio"
           className="px-lg py-xs font-sans text-button-lg bg-canvas text-ink border border-hairline rounded-pill hover:bg-canvas-soft hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
-          Live Demo
+          View Portfolio
         </Link>
       </>
     )

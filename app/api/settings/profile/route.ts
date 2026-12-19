@@ -1,39 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSupabaseServerClient, getCurrentUserId } from '@/lib/supabase-server'
+import { DEMO_USER } from '@/lib/demo-data'
 
 export async function GET() {
-  const userId = await getCurrentUserId()
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-
-  try {
-    const supabase = getSupabaseServerClient()
-    const { data } = await supabase.from('user_settings').select('*').eq('user_id', userId).single()
-    return NextResponse.json({
-      display_name: data?.display_name ?? '',
-      timezone: data?.timezone ?? 'UTC'
-    })
-  } catch {
-    return NextResponse.json({ display_name: '', timezone: 'UTC' })
-  }
+  return NextResponse.json({
+    display_name: DEMO_USER.display_name,
+    timezone: DEMO_USER.timezone,
+    email: DEMO_USER.email,
+    demo: true,
+  })
 }
 
 export async function PUT(req: NextRequest) {
-  const userId = await getCurrentUserId()
-  if (!userId) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-  }
-  const { display_name, timezone } = await req.json()
-
-  try {
-    const supabase = getSupabaseServerClient()
-    await supabase.from('user_settings').upsert({
-      user_id: userId, display_name, timezone, updated_at: new Date().toISOString()
-    }, { onConflict: 'user_id' })
-  } catch {
-    // Silently succeed for dev fallback
-  }
-
-  return NextResponse.json({ success: true })
+  const body = await req.json().catch(() => ({}))
+  return NextResponse.json({
+    display_name: body?.display_name ?? DEMO_USER.display_name,
+    timezone: body?.timezone ?? DEMO_USER.timezone,
+    demo: true,
+  })
 }
